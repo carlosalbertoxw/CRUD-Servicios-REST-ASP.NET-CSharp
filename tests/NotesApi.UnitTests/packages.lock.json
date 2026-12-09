@@ -221,7 +221,7 @@
           "Dapper": "[2.1.100, )",
           "Microsoft.AspNetCore.OpenApi": "[10.0.15, )",
           "MySqlConnector": "[3.0.0, )",
-          "Scalar.AspNetCore": "[3.4.1, )"
+          "Scalar.AspNetCore": "[3.4.4, )"
         }
       },
       "AspNetCore.HealthChecks.MySql": {
@@ -261,9 +261,9 @@
       },
       "Scalar.AspNetCore": {
         "type": "CentralTransitive",
-        "requested": "[3.4.1, )",
-        "resolved": "3.4.1",
-        "contentHash": "D8pS1rZLircdlfpaA5YodQWrLTBpagk757Yhzsql1hGqXUUhMHEr7eWeRF/Ox9FjBE1BrsrdKTIT+43fmhFoUA=="
+        "requested": "[3.4.4, )",
+        "resolved": "3.4.4",
+        "contentHash": "oXqt4X9G+2QR7y1gguWjCs4Q4X9aivlKpIAm6v4ktmKOZdjWqUYW7j1eyB/iGr+8uUlUveXBtUR6abqhUTbRVg=="
       }
     }
   }
