@@ -93,11 +93,13 @@ public class NotesApiTests : IClassFixture<NotesApiFactory>
     }
 
     [Fact]
-    public async Task Respuestas_IncluyenNoSniff()
+    public async Task Respuestas_IncluyenCabecerasDeSeguridad()
     {
         using var client = _factory.CreateClient();
         var response = await client.GetAsync("/health/live", Ct);
         Assert.Equal("nosniff", response.Headers.GetValues("X-Content-Type-Options").Single());
+        Assert.Equal("frame-ancestors 'none'", response.Headers.GetValues("Content-Security-Policy").Single());
+        Assert.Equal("no-referrer", response.Headers.GetValues("Referrer-Policy").Single());
     }
 
     [Fact]

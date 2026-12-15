@@ -11,6 +11,7 @@ using Microsoft.OpenApi;
 using MySqlConnector;
 using NotesApi.Auth;
 using NotesApi.Data;
+using NotesApi.Web;
 using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -115,6 +116,13 @@ builder.Services.AddRateLimiter(options =>
             }));
 });
 
+// HSTS de un año, como en los proyectos Java y PHP (por defecto son 30 días).
+builder.Services.AddHsts(options =>
+{
+    options.MaxAge = TimeSpan.FromDays(365);
+    options.IncludeSubDomains = true;
+});
+
 builder.Services.AddHealthChecks()
     .AddMySql(sp => sp.GetRequiredService<IOptions<DatabaseOptions>>().Value.NotesDb, name: "mysql");
 
@@ -131,10 +139,16 @@ app.UseExceptionHandler(new ExceptionHandlerOptions
 });
 app.UseStatusCodePages();
 
-// La API solo responde JSON: impide que un navegador "adivine" otro tipo de contenido.
+// Cabeceras de seguridad en todas las respuestas: la API solo responde JSON
+// (nosniff impide que un navegador "adivine" otro tipo de contenido), ninguna
+// página debe mostrarse dentro de un marco ajeno (la documentación incluida) y
+// las URLs no se filtran a otros sitios por el Referer.
 app.Use((context, next) =>
 {
-    context.Response.Headers.XContentTypeOptions = "nosniff";
+    var headers = context.Response.Headers;
+    headers.XContentTypeOptions = "nosniff";
+    headers.ContentSecurityPolicy = "frame-ancestors 'none'";
+    headers["Referrer-Policy"] = "no-referrer";
     return next(context);
 });
 
@@ -158,7 +172,8 @@ if (!app.Environment.IsDevelopment())
     }
     app.UseForwardedHeaders(forwardedOptions);
     app.UseHsts();
-    app.UseHttpsRedirection();
+    app.UseMiddleware<HttpsEnforcementMiddleware>(
+        HttpsEnforcementMiddleware.ParseAllowedHosts(app.Configuration["Security:AllowedHosts"]));
 }
 
 app.UseRateLimiter();

@@ -21,6 +21,9 @@ public partial class ApiKeyAuthenticationHandler : AuthenticationHandler<Authent
     public const string HeaderName = "X-Api-Key";
     public const string KeyIdClaim = "api_key_id";
 
+    /// <summary>Longitud máxima de un key_id (columna api_keys.key_id, VARCHAR(64)).</summary>
+    public const int MaxKeyIdLength = 64;
+
     private readonly IApiKeyRepository _apiKeys;
 
     public ApiKeyAuthenticationHandler(
@@ -44,6 +47,13 @@ public partial class ApiKeyAuthenticationHandler : AuthenticationHandler<Authent
         if (parts.Length != 2 || parts[0].Length == 0 || parts[1].Length == 0)
         {
             return AuthenticateResult.Fail($"Formato inválido; se espera '{HeaderName}: <key_id>.<secreto>'.");
+        }
+
+        // Ningún key_id válido supera el tamaño de la columna: se rechaza sin
+        // consultar la BD ni ocupar una entrada del cache con él.
+        if (parts[0].Length > MaxKeyIdLength)
+        {
+            return AuthenticateResult.Fail("API key inválida, revocada o expirada.");
         }
 
         var apiKey = await _apiKeys.GetActiveKeyAsync(parts[0], Context.RequestAborted);

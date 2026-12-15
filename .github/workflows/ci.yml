@@ -30,7 +30,9 @@ jobs:
         with:
           global-json-file: global.json
           cache: true
-          cache-dependency-path: "**/packages.lock.json"
+          cache-dependency-path: |
+            **/packages.lock.json
+            Directory.Packages.props
 
       - name: Restaurar dependencias (lockfile + auditoría)
         run: dotnet restore --locked-mode
@@ -58,7 +60,9 @@ jobs:
         with:
           global-json-file: global.json
           cache: true
-          cache-dependency-path: "**/packages.lock.json"
+          cache-dependency-path: |
+            **/packages.lock.json
+            Directory.Packages.props
 
       - name: Restaurar dependencias
         run: dotnet restore --locked-mode
@@ -68,3 +72,18 @@ jobs:
 
       - name: Pruebas de integración
         run: dotnet test --project tests/NotesApi.Tests --no-build --configuration Release
+
+  # Construye las dos imágenes: un Dockerfile roto rompería "docker compose up",
+  # la forma principal de levantar el proyecto.
+  docker:
+    name: Build de las imágenes Docker
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Imagen de la API
+        run: docker build -f src/NotesApi/Dockerfile -t notes-api:ci .
+
+      - name: Imagen de las migraciones
+        run: docker build -f src/NotesApi.Migrations/Dockerfile -t notes-api-migrations:ci .

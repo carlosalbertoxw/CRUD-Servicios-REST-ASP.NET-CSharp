@@ -11,8 +11,9 @@
     <AnalysisLevel>latest-recommended</AnalysisLevel>
     <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
 
-    <!-- Restore reproducible: packages.lock.json versionado; en CI y Docker se
-         restaura con locked-mode para fallar si el lock no coincide. -->
+    <!-- Restore reproducible: packages.lock.json versionado en los proyectos que
+         se despliegan (los de pruebas no lo usan, ver sus .csproj); en CI y Docker
+         se restaura con locked-mode para fallar si el lock no coincide. -->
     <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
 
     <!-- Auditoría de vulnerabilidades en cada restore (directas y transitivas):

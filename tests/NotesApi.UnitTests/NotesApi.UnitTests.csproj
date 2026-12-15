@@ -5,6 +5,11 @@
          es un ejecutable (ver global.json). -->
     <OutputType>Exe</OutputType>
     <IsPackable>false</IsPackable>
+    <!-- Sin lock file: Dependabot solo actualiza el del proyecto que referencia el
+         paquete, y el de las pruebas (que lo heredan por ProjectReference) quedaría
+         desfasado y rompería el restore en modo bloqueado del CI. Las versiones
+         siguen fijadas en Directory.Packages.props. -->
+    <RestorePackagesWithLockFile>false</RestorePackagesWithLockFile>
   </PropertyGroup>
 
   <ItemGroup>

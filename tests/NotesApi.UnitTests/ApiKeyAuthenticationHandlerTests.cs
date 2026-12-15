@@ -99,6 +99,19 @@ public class ApiKeyAuthenticationHandlerTests
         Assert.Equal(0, repository.GetActiveKeyCalls);
     }
 
+    [Fact]
+    public async Task KeyIdMasLargoQueLaColumna_DevuelveFailSinConsultarRepositorio()
+    {
+        var repository = new FakeApiKeyRepository { Key = CreateApiKey() };
+        var keyId = new string('k', ApiKeyAuthenticationHandler.MaxKeyIdLength + 1);
+
+        var result = await AuthenticateAsync(repository, $"{keyId}.{Secret}");
+
+        Assert.False(result.Succeeded);
+        Assert.NotNull(result.Failure);
+        Assert.Equal(0, repository.GetActiveKeyCalls);
+    }
+
     // T005
     [Fact]
     public async Task KeyIdInexistente_DevuelveFail()

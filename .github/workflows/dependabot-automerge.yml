@@ -1,0 +1,39 @@
+name: Auto-merge de Dependabot
+
+# Activa el auto-merge en los PRs de Dependabot que suben una versión de parche
+# o menor. GitHub los fusiona solo cuando pasan los checks obligatorios de master
+# (compilación y pruebas del CI); si alguno falla, el PR queda abierto. Las
+# versiones mayores se revisan a mano.
+#
+# pull_request_target (y no pull_request) porque en los PRs de Dependabot el
+# token de pull_request es de solo lectura. Es seguro aquí: el workflow corre el
+# código de master y nunca hace checkout ni ejecuta código del PR.
+on: pull_request_target
+
+permissions:
+  contents: read
+
+jobs:
+  auto-merge:
+    name: Auto-merge (parches y menores)
+    if: >-
+      github.event.pull_request.user.login == 'dependabot[bot]' &&
+      github.repository == 'carlosalbertoxw/CRUD-Servicios-REST-ASP.NET-CSharp'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Leer el tipo de actualización
+        id: metadata
+        uses: dependabot/fetch-metadata@v3
+
+      - name: Activar el auto-merge
+        if: >-
+          steps.metadata.outputs.update-type == 'version-update:semver-patch' ||
+          steps.metadata.outputs.update-type == 'version-update:semver-minor'
+        run: gh pr merge --auto --squash "$PR_URL"
+        env:
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          GH_TOKEN: ${{ github.token }}

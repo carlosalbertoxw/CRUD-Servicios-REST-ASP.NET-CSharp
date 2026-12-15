@@ -9,7 +9,8 @@ services:
       MYSQL_USER: notes_user
       MYSQL_PASSWORD: notes_password
     ports:
-      - "3306:3306"
+      # Solo en este equipo: la contraseña de root es pública (está en el repo).
+      - "127.0.0.1:3306:3306"
     volumes:
       - notes-mysql-data:/var/lib/mysql
       - ./db/init-users.sql:/docker-entrypoint-initdb.d/init-users.sql:ro
@@ -43,7 +44,7 @@ services:
       context: .
       dockerfile: src/NotesApi/Dockerfile
     ports:
-      - "8080:8080"
+      - "127.0.0.1:8080:8080"
     environment:
       ASPNETCORE_ENVIRONMENT: Development
       ConnectionStrings__NotesDb: "Server=mysql;Port=3306;Database=notes;User ID=notes_app;Password=notes_app_password;Maximum Pool Size=20"
